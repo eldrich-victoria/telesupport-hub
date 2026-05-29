@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Foundational Architecture | TeleSupport Hub{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    
+    <!-- Custom Style Sheet -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Real-time database telemetry indicator -->
+    <div class="db-status-bar text-center">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap">
+            <span><strong>Telecom Support Environment:</strong> <span class="badge bg-secondary text-capitalize">{{ flask_env }}</span></span>
+            <span>
+                <strong>MySQL RDS Connection Pool:</strong>
+                {% if db_healthy %}
+                    <span class="badge bg-success">Online (Healthy)</span>
+                {% else %}
+                    <span class="badge bg-danger">Offline (Config Warning)</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- DB offline global alert banner -->
+    {% if not db_healthy %}
+    <div class="alert alert-warning alert-dismissible fade show rounded-0 border-0 mb-0 py-3" role="alert">
+        <div class="container">
+            <h5 class="alert-heading mb-1"><strong class="me-2">&#9888; Database Configuration Warning</strong></h5>
+            <p class="mb-0">
+                The MySQL database is currently unreachable. Database read/write features will be offline.
+                <code class="d-block mt-2 bg-dark text-warning p-2 rounded">{{ db_message }}</code>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Top Solid Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-telecom py-3">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-telephone-inbound-fill me-2" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877zM15.854.146a.5.5 0 0 1 0 .708L11.707 5H14.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 1 0v2.793L15.146.146a.5.5 0 0 1 .708 0"/>
+                </svg>
+                TeleSupport Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
+                    </li>
+                    {% if session.customer_id %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <span class="navbar-text me-2 text-white">Hello, <strong>{{ session.customer_name }}</strong></span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('main.logout') }}">Sign Out</a>
+                        </li>
+                    {% elif session.agent_email %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/agent/dashboard' %}active{% endif %}" href="{{ url_for('main.agent_dashboard') }}">Agent Console</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <span class="navbar-text me-2 text-white">Agent: <strong>{{ session.agent_name }}</strong></span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('main.logout') }}">Sign Out</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/login' %}active{% endif %}" href="{{ url_for('main.login') }}">Sign In</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-light btn-sm px-3" href="{{ url_for('main.register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Session Flash Banners -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Body Blocks -->
+    <main class="flex-shrink-0">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Generic Telecom Footer -->
+    <footer class="footer mt-auto py-4">
+        <div class="container text-center">
+            <p class="mb-1">&copy; 2026 TeleSupport Hub. All rights reserved. Foundational Modular Architecture.</p>
+            <p class="text-white-50 mb-2 font-monospace">Production Grade Platform | Enterprise Grade Reliability</p>
+            <div class="mt-2">
+                <a href="{{ url_for('main.agent_login') }}" class="text-white-50 text-decoration-none font-monospace small" id="agentPortalLink" style="opacity: 0.85; transition: opacity 0.2s;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-shield-lock-fill me-1" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99 1.416 1.853 3.41 2.87 4.316 3.198a1.26 1.26 0 0 0 .856 0c.9-.328 2.899-1.345 4.316-3.198 1.677-2.195 3.061-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 52 52 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m0 5a1.5 1.5 0 0 1 .5 2.915l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99A1.5 1.5 0 0 1 8 5"/>
+                    </svg>
+                    Support Agent Portal
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    
+    <!-- Inline Scripts for form handler bindings -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>

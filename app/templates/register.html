@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Subscriber Account | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card card-telecom">
+                <div class="card-telecom-header text-center">
+                    <h4 class="mb-0">Subscriber Registration</h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Dynamic Alert Area -->
+                    <div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="registerForm" method="POST" action="{{ url_for('main.register') }}" novalidate>
+                        <!-- CSRF Protection Token -->
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="{{ csrf_token }}">
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="e.g. John Doe" value="{{ form_data.get('name', '') if form_data else '' }}">
+                            <div class="invalid-feedback">Please enter your name.</div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="e.g. john@example.com" value="{{ form_data.get('email', '') if form_data else '' }}">
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+
+                        <!-- Mobile -->
+                        <div class="mb-3">
+                            <label for="mobile" class="form-label">Mobile Number</label>
+                            <input type="tel" class="form-control" id="mobile" name="mobile" required placeholder="e.g. +1234567890" value="{{ form_data.get('mobile', '') if form_data else '' }}">
+                            <div class="invalid-feedback">Please enter a valid mobile number (10 to 15 digits).</div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="At least 8 characters">
+                            <div class="form-text text-muted" style="font-size: 0.75rem;">
+                                Must contain at least 8 characters, one uppercase, one lowercase, one numeric digit, and one special character (e.g. !, @, #, $, etc.).
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Billing/Installation Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" required placeholder="Enter full address...">{{ form_data.get('address', '') if form_data else '' }}</textarea>
+                            <div class="invalid-feedback">Please enter your address (at least 5 characters).</div>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" id="submitBtn" class="btn btn-telecom w-100 py-2">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-0 text-muted">Already registered? <a href="{{ url_for('main.login') }}" class="text-primary fw-semibold">Sign in here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const errorAlert = document.getElementById('errorAlert');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Reset alert
+    errorAlert.classList.add('d-none');
+    errorAlert.textContent = '';
+
+    // Bootstrap validation check
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+
+    // Prepare JSON payload
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing Registration...';
+
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': data.csrf_token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            // Redirect to dashboard on successful signup
+            window.location.href = '/dashboard';
+        } else {
+            // Display clean error
+            errorAlert.textContent = result.error || 'Registration failed. Please check inputs.';
+            errorAlert.classList.remove('d-none');
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+    } catch (err) {
+        errorAlert.textContent = 'An unexpected connection error occurred. Please try again.';
+        errorAlert.classList.remove('d-none');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscriber Dashboard | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Dashboard Greeting -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold text-navy mb-1">Subscriber Account Dashboard</h2>
+            <p class="text-muted mb-0 font-monospace small">Active Session: {{ customer.name }} | Academic AWS Cloud Cluster</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary btn-sm me-2 font-monospace">Sync Dashboard</a>
+            <a href="{{ url_for('main.logout') }}" class="btn btn-outline-danger btn-sm font-monospace">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- Top Row: Account Summary Profile & Status Cards -->
+    <div class="row mb-4">
+        <!-- 1. Account Summary (Profile Card) -->
+        <div class="col-lg-4 mb-3">
+            <div class="card card-telecom shadow-sm h-100 mb-0">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom">
+                    <h5 class="mb-0 fw-semibold text-navy">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-person-badge-fill me-2 align-text-bottom" viewBox="0 0 16 16">
+                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm4.5 0a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M5 12.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 .5-.5c0-1.11-.447-2-1.25-2h-3.5c-.803 0-1.25.89-1.25 2"/>
+                        </svg>
+                        Account Summary
+                    </h5>
+                </div>
+                <div class="card-body px-4 py-3">
+                    <div class="mb-2"><span class="font-monospace text-uppercase text-secondary small fw-bold">Name:</span> <span class="fw-semibold">{{ customer.name }}</span></div>
+                    <div class="mb-2"><span class="font-monospace text-uppercase text-secondary small fw-bold">Email:</span> <span>{{ customer.email }}</span></div>
+                    <div class="mb-2"><span class="font-monospace text-uppercase text-secondary small fw-bold">Mobile:</span> <span>{{ customer.mobile }}</span></div>
+                    <div class="mb-0">
+                        <span class="font-monospace text-uppercase text-secondary small fw-bold">Installation Address:</span>
+                        <div class="text-muted small mt-1 font-monospace">{{ customer.address }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Ticket Status Summary Indicators -->
+        <div class="col-lg-8">
+            <div class="card card-telecom shadow-sm h-100 mb-0">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom">
+                    <h5 class="mb-0 fw-semibold text-navy">Support Queue Status Indicators</h5>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <div class="row g-3">
+                        <div class="col-6 col-sm-3 text-center">
+                            <div class="p-3 border rounded bg-light">
+                                <span class="font-monospace text-uppercase small text-secondary fw-bold">Open</span>
+                                <div class="fs-2 fw-bold text-dark mt-1">{{ status_counts.Open }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3 text-center">
+                            <div class="p-3 border rounded bg-light">
+                                <span class="font-monospace text-uppercase small text-primary fw-bold">In Progress</span>
+                                <div class="fs-2 fw-bold text-primary mt-1">{{ status_counts['In Progress'] }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3 text-center">
+                            <div class="p-3 border rounded bg-light">
+                                <span class="font-monospace text-uppercase small text-success fw-bold">Resolved</span>
+                                <div class="fs-2 fw-bold text-success mt-1">{{ status_counts.Resolved }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3 text-center">
+                            <div class="p-3 border rounded bg-light">
+                                <span class="font-monospace text-uppercase small text-muted fw-bold">Closed</span>
+                                <div class="fs-2 fw-bold text-muted mt-1">{{ status_counts.Closed }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Column Splitting Shortcuts, Tickets and Purchases -->
+    <div class="row">
+        <!-- LEFT COLUMN: SHORTCUTS -->
+        <div class="col-lg-4 mb-4">
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom">
+                    <h5 class="mb-0 fw-semibold text-navy">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-grid-fill me-2 align-text-bottom" viewBox="0 0 16 16">
+                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3a1.5 1.5 0 0 1-1.5 15h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/>
+                        </svg>
+                        Telecom Shortcuts
+                    </h5>
+                </div>
+                <div class="card-body p-3">
+                    <!-- Shortcut 1: Buy Services -->
+                    <div class="d-flex align-items-center p-3 border rounded mb-3 bg-white" style="transition: transform 0.2s; cursor: pointer;" onclick="window.location.href='{{ url_for('main.buy_service') }}'">
+                        <div class="text-primary me-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-cart-check-fill" viewBox="0 0 16 16">
+                                <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-1.646-7.646-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L8 8.293l2.646-2.647a.5.5 0 0 1 .708.708"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Buy Telecom Services</h6>
+                            <span class="text-muted small">Purchase recharges, postpaid, broadband, OTT, or roaming.</span>
+                        </div>
+                    </div>
+
+                    <!-- Shortcut 2: Raise Ticket -->
+                    <div class="d-flex align-items-center p-3 border rounded mb-3 bg-white" style="transition: transform 0.2s; cursor: pointer;" onclick="window.location.href='{{ url_for('main.raise_ticket') }}'">
+                        <div class="text-danger me-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-envelope-plus-fill" viewBox="0 0 16 16">
+                                <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zm.192 8.159 6.57-4.027L8 9.586l1.239-.757 6.57 4.027A2 2 0 0 1 14 14H2a2 2 0 0 1-1.808-1.144M16 11.801V4.697l-5.803 3.546L16 11.8z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Raise Support Ticket</h6>
+                            <span class="text-muted small">Submit issue logs to support agents for rapid SLA tracking.</span>
+                        </div>
+                    </div>
+
+                    <!-- Shortcut 3: Ticket History -->
+                    <div class="d-flex align-items-center p-3 border rounded mb-3 bg-white" style="transition: transform 0.2s; cursor: pointer;" onclick="window.location.href='{{ url_for('main.tickets_history') }}'">
+                        <div class="text-success me-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
+                                <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342zm1.37.71a7 7 0 0 0-.439-.24l.585-.811c.186.134.368.276.546.425zm.81.425a7 7 0 0 0-.546-.425l.585-.811c.186.134.368.276.546.425zm.425.546a7 7 0 0 0-.425-.546l.811-.585c.149.178.29.36.425.546zm.24.439a7 7 0 0 0-.299-.985l.976-.219c.142.366.256.743.342 1.126zM16 8A8 8 0 1 1 8 0a.5.5 0 0 1 0 1 7 7 0 1 0 7 7 .5.5 0 0 1 1 0M5 14.843c.033-.03.066-.06.1-.089V13.5a.5.5 0 0 1 1 0v2a.5.5 0 0 1-1 0v-.657zM8.5 5a.5.5 0 0 0-1 0v3.5a.5.5 0 0 0 .25.433l2 1.16a.5.5 0 0 0 .5-.866L8.5 8.35z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Support History Log</h6>
+                            <span class="text-muted small">View full history of all raised tickets and status trackers.</span>
+                        </div>
+                    </div>
+
+                    <!-- Shortcut 4: Categories Reference -->
+                    <div class="d-flex align-items-center p-3 border rounded bg-white" style="transition: transform 0.2s; cursor: pointer;" onclick="window.location.href='{{ url_for('main.category_info') }}'">
+                        <div class="text-secondary me-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-info-circle-fill" viewBox="0 0 16 16">
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Support Categories Catalog</h6>
+                            <span class="text-muted small">Explanatory catalog of our support services.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: RECENT TICKETS & RECENT PURCHASES -->
+        <div class="col-lg-8">
+            <!-- 3. Recent Tickets Section -->
+            <div class="card card-telecom shadow-sm mb-4">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold text-navy">Active Support Tickets (Recent 5)</h5>
+                    <a href="{{ url_for('main.tickets_history') }}" class="btn btn-outline-primary btn-sm font-monospace text-uppercase small">Full Log</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0" style="font-size: 0.85rem;">
+                            <thead class="table-light text-uppercase font-monospace text-secondary small">
+                                <tr>
+                                    <th class="ps-3 py-3">ID</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Severity</th>
+                                    <th>State</th>
+                                    <th class="pe-3">Raised Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if tickets %}
+                                    {% for t in tickets %}
+                                    <tr>
+                                        <td class="ps-3 fw-bold text-secondary">#{{ t.id }}</td>
+                                        <td><span class="badge bg-secondary font-monospace">{{ t.category }}</span></td>
+                                        <td class="text-wrap text-break" style="max-width: 250px;">{{ t.description }}</td>
+                                        <td>
+                                            {% if t.priority == 'Low' %}
+                                                <span class="badge badge-priority-low text-white text-uppercase font-monospace">Low</span>
+                                            {% elif t.priority == 'Medium' %}
+                                                <span class="badge badge-priority-medium text-white text-uppercase font-monospace">Medium</span>
+                                            {% elif t.priority == 'High' %}
+                                                <span class="badge badge-priority-high text-white text-uppercase font-monospace">High</span>
+                                            {% elif t.priority == 'Critical' %}
+                                                <span class="badge badge-priority-critical text-white text-uppercase font-monospace">Critical</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if t.status == 'Open' %}
+                                                <span class="badge bg-info text-dark">Open</span>
+                                            {% elif t.status == 'In Progress' %}
+                                                <span class="badge bg-warning text-dark">In Progress</span>
+                                            {% elif t.status == 'Resolved' %}
+                                                <span class="badge bg-success">Resolved</span>
+                                            {% else %}
+                                                <span class="badge bg-dark">Closed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="pe-3 font-monospace text-muted">{{ t.date_raised.strftime('%m-%d %H:%M') if t.date_raised else 'N/A' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <div class="mb-2">No support tickets recorded.</div>
+                                            <a href="{{ url_for('main.raise_ticket') }}" class="btn btn-telecom btn-sm font-monospace text-uppercase fw-bold mt-2">Raise Support Ticket</a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Recent Purchases Section -->
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold text-navy">Service Purchase Logs (Recent 5)</h5>
+                    <a href="{{ url_for('main.buy_service') }}" class="btn btn-outline-primary btn-sm font-monospace text-uppercase small">Buy Services</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush mb-0">
+                        {% if purchases %}
+                            {% for p in purchases %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-navy">{{ p.service_name }}</h6>
+                                    <small class="text-muted font-monospace">Transaction Ref ID: #{{ p.id }}</small>
+                                </div>
+                                <span class="badge bg-success font-monospace py-2 px-3">{{ p.purchase_date.strftime('%Y-%m-%d %H:%M') if p.purchase_date else 'N/A' }}</span>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                            <li class="list-group-item text-center py-5 text-muted">
+                                <div class="mb-2">No service plans purchased yet.</div>
+                                <a href="{{ url_for('main.buy_service') }}" class="btn btn-telecom btn-sm font-monospace text-uppercase fw-bold mt-2">Activate Telecom Services</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

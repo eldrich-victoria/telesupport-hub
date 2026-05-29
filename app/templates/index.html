@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to TeleSupport Hub | Telecom Ticketing Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<header class="hero-banner text-center py-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold">TeleSupport Hub</h1>
+        <p class="lead fs-5 max-width-600 mx-auto mt-3">
+            An academic cloud deployment representing an enterprise-grade telecom subscriber support portal.
+            Designed for high availability, hosted on **AWS EC2** compute instances, and backed by a high-performance **Amazon RDS MySQL** database pool.
+        </p>
+        <div class="mt-4">
+            <a href="{{ url_for('main.register') }}" class="btn btn-light btn-lg px-4 me-2 fw-semibold">Register Account</a>
+            <a href="{{ url_for('main.login') }}" class="btn btn-outline-light btn-lg px-4 fw-semibold">Sign In</a>
+        </div>
+    </div>
+</header>
+
+<!-- Support Overview & Features -->
+<section class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Telecom Customer Support & Ticket Management</h2>
+        <p class="text-muted col-lg-8 mx-auto">
+            TeleSupport Hub bridges the gap between active network operations and customer success. 
+            Engineered to secure customer sessions, track tier purchases, and process support tickets through a robust database layer.
+        </p>
+    </div>
+
+    <!-- Feature Cards Grid -->
+    <div class="row g-4 justify-content-center">
+        <!-- Card 1 -->
+        <div class="col-md-4">
+            <div class="card card-telecom h-100 p-3">
+                <div class="card-body">
+                    <div class="text-primary mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-person-fill-check" viewBox="0 0 16 16">
+                            <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.514M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                            <path d="M2 13c0 1 1 1 1 1h5.256A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1 1.544-3.393Q8.844 9 8 9c-5 0-6 3-6 4"/>
+                        </svg>
+                    </div>
+                    <h5 class="fw-bold">Subscriber Directory</h5>
+                    <p class="text-muted">
+                        Full-scale customer profiling. Securely records unique mobile numbers, verification emails, 
+                        and subscription address credentials with built-in validation checks.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col-md-4">
+            <div class="card card-telecom h-100 p-3">
+                <div class="card-body">
+                    <div class="text-primary mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-ticket-detailed-fill" viewBox="0 0 16 16">
+                            <path d="M0 4.5A1.5 1.5 0 0 1 1.5 3h13A1.5 1.5 0 0 1 16 4.5V6a.5.5 0 0 1-.5.5 1.5 1.5 0 0 0 0 3 .5.5 0 0 1 .5.5v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5V10a.5.5 0 0 1 .5-.5 1.5 1.5 0 0 0 0-3A.5.5 0 0 1 0 6zm4 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5zm7 .5a.5.5 0 0 0-1 0v3a.5.5 0 0 0 1 0zm2 0a.5.5 0 0 0-1 0v3a.5.5 0 0 0 1 0z"/>
+                        </svg>
+                    </div>
+                    <h5 class="fw-bold">Ticketing Pipeline</h5>
+                    <p class="text-muted">
+                        Raise, resolve, and trace support tickets dynamically. Enforces relational database referential 
+                        integrity with foreign keys and cascade delete support.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col-md-4">
+            <div class="card card-telecom h-100 p-3">
+                <div class="card-body">
+                    <div class="text-primary mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-shield-fill-check" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99 1.416 1.853 3.41 2.87 4.316 3.198a1.26 1.26 0 0 0 .856 0c.9-.328 2.899-1.345 4.316-3.198 1.677-2.195 3.061-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 52 52 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m2.146 5.146a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793z"/>
+                        </svg>
+                    </div>
+                    <h5 class="fw-bold">Security & Performance</h5>
+                    <p class="text-muted">
+                        Utilizes parameterized SQL executions to prevent injections, connection pooling for high throughput, 
+                        and session tokens to validate access.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Plans Section -->
+<section class="bg-white py-5 border-top border-bottom border-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Select a Service Subscription Plan</h2>
+            <p class="text-muted">Choose the telecom tier that fits your connection, uptime, and priority requirements.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Standard Plan -->
+            <div class="col-md-4">
+                <div class="plan-card">
+                    <h3 class="fw-bold text-muted mb-2">Standard</h3>
+                    <div class="fs-1 fw-bold text-dark mb-3">$19.99 <span class="fs-6 text-muted font-monospace">/mo</span></div>
+                    <p class="text-muted mb-4">Standard telecom service coverage with normal response time.</p>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Uptime: 99.9% Guarantee</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Support Queue: Normal</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Ticket Priority: Low / Medium</li>
+                        <li class="mb-2 text-decoration-line-through text-muted"><span class="text-muted me-2">&#10007;</span> Dedicated Engineer Support</li>
+                    </ul>
+                    <a href="{{ url_for('main.register') }}" class="btn btn-outline-telecom w-100">Select Plan</a>
+                </div>
+            </div>
+
+            <!-- Premium Plan (Recommended) -->
+            <div class="col-md-4">
+                <div class="plan-card recommended">
+                    <span class="plan-badge">Best Value</span>
+                    <h3 class="fw-bold text-primary mb-2">Premium</h3>
+                    <div class="fs-1 fw-bold text-dark mb-3">$49.99 <span class="fs-6 text-muted font-monospace">/mo</span></div>
+                    <p class="text-muted mb-4">High performance tier ideal for working professionals and home offices.</p>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Uptime: 99.99% Guarantee</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Support Queue: Accelerated Priority</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Ticket Priority: Up to High</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Business Hour Support SLA</li>
+                    </ul>
+                    <a href="{{ url_for('main.register') }}" class="btn btn-telecom w-100">Select Plan</a>
+                </div>
+            </div>
+
+            <!-- Enterprise Plan -->
+            <div class="col-md-4">
+                <div class="plan-card">
+                    <h3 class="fw-bold text-navy mb-2">Enterprise</h3>
+                    <div class="fs-1 fw-bold text-dark mb-3">$99.99 <span class="fs-6 text-muted font-monospace">/mo</span></div>
+                    <p class="text-muted mb-4">Maximum availability and high priority SLAs for corporate services.</p>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Uptime: 99.999% SLA Guarantee</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Support Queue: Immediate Routing</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> Ticket Priority: Up to Critical</li>
+                        <li class="mb-2"><span class="text-success me-2">&#10003;</span> 24/7/365 Direct Engineer Access</li>
+                    </ul>
+                    <a href="{{ url_for('main.register') }}" class="btn btn-outline-telecom w-100">Select Plan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

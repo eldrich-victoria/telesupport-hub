@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Raise Support Ticket | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom text-center">
+                    <h4 class="mb-0 text-navy">Submit Telecom Support Request</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-3">
+                        <span class="text-muted small">Live Queue Integration | SLA Auto Routing</span>
+                    </div>
+
+                    <!-- Client-side alerts -->
+                    <div id="ticketAlert" class="alert d-none" role="alert"></div>
+
+                    <form id="ticketForm" method="POST" action="{{ url_for('main.raise_ticket') }}" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="{{ csrf_token }}">
+
+                        <!-- Subscription Tier Selection -->
+                        <div class="mb-3">
+                            <label for="plan_type" class="form-label font-monospace small text-uppercase fw-bold text-muted">Subscription Tier</label>
+                            <select class="form-select" id="plan_type" name="plan_type" required>
+                                <option value="" disabled selected>-- Select Subscription Class --</option>
+                                <option value="Standard" {% if form_data.get('plan_type') == 'Standard' %}selected{% endif %}>Standard (Accredited SLA)</option>
+                                <option value="Premium" {% if form_data.get('plan_type') == 'Premium' %}selected{% endif %}>Premium (High Availability SLA)</option>
+                                <option value="Enterprise" {% if form_data.get('plan_type') == 'Enterprise' %}selected{% endif %}>Enterprise (Immediate Critical SLA)</option>
+                            </select>
+                            <div class="invalid-feedback">Please choose your subscription tier.</div>
+                        </div>
+
+                        <!-- Ticket Category Selection -->
+                        <div class="mb-3">
+                            <label for="category" class="form-label font-monospace small text-uppercase fw-bold text-muted">Support Category</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="" disabled selected>-- Select Problem Domain --</option>
+                                <option value="Network Issues" {% if form_data.get('category') == 'Network Issues' %}selected{% endif %}>Network Issues</option>
+                                <option value="Recharge Problems" {% if form_data.get('category') == 'Recharge Problems' %}selected{% endif %}>Recharge Problems</option>
+                                <option value="Billing Support" {% if form_data.get('category') == 'Billing Support' %}selected{% endif %}>Billing Support</option>
+                                <option value="Technical Support" {% if form_data.get('category') == 'Technical Support' %}selected{% endif %}>Technical Support</option>
+                                <option value="SIM Activation" {% if form_data.get('category') == 'SIM Activation' %}selected{% endif %}>SIM Activation</option>
+                                <option value="Broadband Issues" {% if form_data.get('category') == 'Broadband Issues' %}selected{% endif %}>Broadband Issues</option>
+                                <option value="Service Upgrade" {% if form_data.get('category') == 'Service Upgrade' %}selected{% endif %}>Service Upgrade</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a problem category.</div>
+                        </div>
+
+                        <!-- Severity Level / Priority Selection -->
+                        <div class="mb-3">
+                            <label for="priority" class="form-label font-monospace small text-uppercase fw-bold text-muted">SLA Severity Level</label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                <option value="" disabled selected>-- Select Severity --</option>
+                                <option value="Low" {% if form_data.get('priority') == 'Low' %}selected{% endif %}>Low (General Inquiry)</option>
+                                <option value="Medium" {% if form_data.get('priority') == 'Medium' %}selected{% endif %}>Medium (Minor Performance Flaw)</option>
+                                <option value="High" {% if form_data.get('priority') == 'High' %}selected{% endif %}>High (Intermittent Network Drop)</option>
+                                <option value="Critical" {% if form_data.get('priority') == 'Critical' %}selected{% endif %}>Critical (Total Network Blackout)</option>
+                            </select>
+                            <div class="invalid-feedback">Please choose ticket severity.</div>
+                        </div>
+
+                        <!-- Problem Description Textarea -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label font-monospace small text-uppercase fw-bold text-muted">Detailed Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="5" required placeholder="Describe your telecom problem in detail (minimum 10 characters, maximum 2000 characters)..." minlength="10" maxlength="2000">{{ form_data.get('description', '') if form_data else '' }}</textarea>
+                            <div class="d-flex justify-content-between mt-1">
+                                <div class="invalid-feedback">Please enter a description of at least 10 characters.</div>
+                                <div class="text-muted font-monospace small ms-auto"><span id="charCount">0</span>/2000</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="ticketBtn" class="btn btn-telecom w-100 py-2 font-monospace text-uppercase fw-bold mt-2">
+                            Submit Support Request
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 border-top pt-3">
+                        <a href="{{ url_for('main.dashboard') }}" class="text-muted small text-decoration-none">&larr; Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Real-time character count tracker
+const descText = document.getElementById('description');
+const charCount = document.getElementById('charCount');
+
+function updateCount() {
+    charCount.textContent = descText.value.length;
+}
+
+descText.addEventListener('input', updateCount);
+updateCount(); // Initial sync
+
+// Form submission handler
+document.getElementById('ticketForm').addEventListener('submit', async function(e) {
+    const form = e.target;
+    const alertBox = document.getElementById('ticketAlert');
+    const submitBtn = document.getElementById('ticketBtn');
+
+    if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+        form.classList.add('was-validated');
+        return;
+    }
+
+    // Intercept with AJAX if JS is enabled
+    e.preventDefault();
+    alertBox.className = 'alert d-none';
+    alertBox.textContent = '';
+
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting Request...';
+
+        const response = await fetch('/api/tickets/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': data.csrf_token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            alertBox.className = 'alert alert-success';
+            alertBox.textContent = result.message || 'Support ticket raised successfully.';
+            form.reset();
+            setTimeout(() => window.location.href = "{{ url_for('main.tickets_history') }}", 1200);
+        } else {
+            alertBox.className = 'alert alert-danger';
+            alertBox.textContent = result.error || 'Failed to submit support ticket.';
+        }
+    } catch (err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = 'An connection error occurred while submitting support ticket.';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Support Request';
+    }
+});
+</script>
+{% endblock %}

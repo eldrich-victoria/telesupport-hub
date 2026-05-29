@@ -1,0 +1,178 @@
+/* TeleSupport Hub - General Stylesheet */
+
+:root {
+    --telecom-blue: #0a58ca;
+    --telecom-navy: #002244;
+    --telecom-cyan: #0dcaf0;
+    --telecom-slate: #f8f9fa;
+    --telecom-dark: #212529;
+    --telecom-border: #dee2e6;
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #f5f7fa;
+    color: var(--telecom-dark);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--telecom-navy);
+    font-weight: 600;
+}
+
+/* Header & Navigation Bar */
+.navbar-telecom {
+    background-color: var(--telecom-navy) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.navbar-telecom .navbar-brand {
+    font-weight: 700;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.navbar-telecom .nav-link {
+    color: rgba(255,255,255,0.85) !important;
+    font-weight: 500;
+}
+.navbar-telecom .nav-link:hover,
+.navbar-telecom .nav-link.active {
+    color: #ffffff !important;
+}
+
+/* Hero Section */
+.hero-banner {
+    background: linear-gradient(135deg, var(--telecom-navy) 0%, var(--telecom-blue) 100%);
+    color: #ffffff;
+    padding: 80px 0;
+    margin-bottom: 40px;
+    border-bottom: 4px solid var(--telecom-cyan);
+}
+.hero-banner h1 {
+    color: #ffffff;
+}
+
+/* Clean Cards Design */
+.card-telecom {
+    background: #ffffff;
+    border: 1px solid var(--telecom-border);
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 20px;
+}
+.card-telecom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+.card-telecom-header {
+    background-color: var(--telecom-slate);
+    border-bottom: 1px solid var(--telecom-border);
+    padding: 15px 20px;
+    font-weight: 600;
+    color: var(--telecom-navy);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+/* Plan Cards */
+.plan-card {
+    border: 2px solid var(--telecom-border);
+    border-radius: 8px;
+    padding: 30px 20px;
+    text-align: center;
+    background: #ffffff;
+    height: 100%;
+}
+.plan-card.recommended {
+    border-color: var(--telecom-blue);
+    position: relative;
+}
+.plan-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--telecom-blue);
+    color: #ffffff;
+    padding: 2px 15px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* Badges custom design */
+.badge-priority-low { background-color: #6c757d; }
+.badge-priority-medium { background-color: #0d6efd; }
+.badge-priority-high { background-color: #fd7e14; }
+.badge-priority-critical { background-color: #dc3545; }
+
+/* Custom Forms */
+.form-control:focus, .form-select:focus {
+    border-color: var(--telecom-blue);
+    box-shadow: 0 0 0 0.25rem rgba(10, 88, 202, 0.25);
+}
+.btn-telecom {
+    background-color: var(--telecom-blue);
+    color: #ffffff;
+    border: none;
+    font-weight: 500;
+}
+.btn-telecom:hover {
+    background-color: #084ab2;
+    color: #ffffff;
+}
+.btn-outline-telecom {
+    border: 2px solid var(--telecom-blue);
+    color: var(--telecom-blue);
+    background: transparent;
+    font-weight: 500;
+}
+.btn-outline-telecom:hover {
+    background-color: var(--telecom-blue);
+    color: #ffffff;
+}
+
+/* DB Status Alerts */
+.db-status-bar {
+    font-size: 0.85rem;
+    padding: 8px 0;
+    background-color: var(--telecom-navy);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Footer Section */
+footer {
+    margin-top: auto;
+    background-color: var(--telecom-navy);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 30px 0;
+    font-size: 0.9rem;
+    border-top: 4px solid var(--telecom-blue);
+}
+footer a {
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+}
+footer a:hover {
+    color: var(--telecom-cyan);
+    text-decoration: underline;
+}
+
+/* Error page container */
+.error-container {
+    max-width: 600px;
+    margin: 80px auto;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border-top: 5px solid #dc3545;
+}

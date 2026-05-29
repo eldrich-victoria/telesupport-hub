@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Buy Telecom Services | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- LEFT COLUMN: SELECTION FORM -->
+        <div class="col-lg-5 mb-4">
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom">
+                    <h5 class="mb-0 fw-semibold text-navy">Activate Telecom Service</h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Dynamic client-side alert -->
+                    <div id="purchaseAlert" class="alert d-none" role="alert"></div>
+
+                    <form id="purchaseForm" method="POST" action="{{ url_for('main.buy_service') }}">
+                        <!-- CSRF Protection -->
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="{{ csrf_token }}">
+
+                        <div class="mb-3">
+                            <label for="service_name" class="form-label font-monospace small text-uppercase fw-bold text-muted">Select Support Package</label>
+                            <select class="form-select" id="service_name" name="service_name" required>
+                                <option value="" disabled selected>-- Choose Telecom Service --</option>
+                                <option value="Prepaid Recharge">Prepaid Recharge ($25.00 Pack)</option>
+                                <option value="Postpaid Plan">Postpaid Plan ($45.00/mo Pack)</option>
+                                <option value="Broadband Plan">Broadband Plan ($65.00/mo Pack)</option>
+                                <option value="OTT Bundle">OTT Bundle ($15.00/mo Entertainment Pack)</option>
+                                <option value="International Roaming">International Roaming ($50.00 Active Pack)</option>
+                            </select>
+                            <div class="form-text text-muted small mt-2">
+                                * Purchases undergo customer-specific double-click protection and ACID database commit verification.
+                            </div>
+                        </div>
+
+                        <button type="submit" id="purchaseBtn" class="btn btn-telecom w-100 py-2 mt-3 font-monospace text-uppercase fw-bold">
+                            Authorize Purchase
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Quick Guidelines -->
+            <div class="card card-telecom shadow-sm mt-3 bg-light border-0">
+                <div class="card-body p-4 text-secondary small">
+                    <h6 class="fw-bold text-navy font-monospace text-uppercase mb-2">Duplicate Click Protection</h6>
+                    <p class="mb-0">To prevent accidental duplicate credit card charges or database record spamming, the telecom server enforces a strict **60-second window** between identical service activations. Duplicate clicks will trigger a transactional rollback.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: TRANSACTION HISTORY -->
+        <div class="col-lg-7">
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header py-3 px-4 bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold text-navy">Your Active Service Subscriptions</h5>
+                    <span class="badge bg-secondary font-monospace">Purchases Count: {{ purchases|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush mb-0">
+                        {% if purchases %}
+                            {% for p in purchases %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-navy">{{ p.service_name }}</h6>
+                                    <small class="text-muted font-monospace">Transaction Ref ID: #{{ p.id }}</small>
+                                </div>
+                                <span class="badge bg-success font-monospace py-2 px-3">{{ p.purchase_date.strftime('%Y-%m-%d %H:%M') if p.purchase_date else 'N/A' }}</span>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                            <li class="list-group-item text-center py-5 text-muted">
+                                No service plans purchased yet. Activate a telecom service on the left to initialize logs.
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Handle async submit when JS is active, otherwise native browser form POST manages it seamlessly
+document.getElementById('purchaseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const alertBox = document.getElementById('purchaseAlert');
+    const submitBtn = document.getElementById('purchaseBtn');
+    
+    alertBox.className = 'alert d-none';
+    alertBox.textContent = '';
+
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    if (!data.service_name) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = 'Please choose a service plan tier.';
+        return;
+    }
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Validating transaction...';
+
+        const response = await fetch('/api/services/purchase', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': data.csrf_token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            alertBox.className = 'alert alert-success';
+            alertBox.textContent = result.message || 'Service purchased successfully.';
+            form.reset();
+            setTimeout(() => window.location.reload(), 1200);
+        } else {
+            alertBox.className = 'alert alert-danger';
+            alertBox.textContent = result.error || 'Failed to complete purchase.';
+        }
+    } catch (err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = 'A network exception occurred while purchasing the service plan.';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Authorize Purchase';
+    }
+});
+</script>
+{% endblock %}

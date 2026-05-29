@@ -1,0 +1,37 @@
+# Systemd Service Unit Configuration for TeleSupport Hub Gunicorn WSGI Daemon
+
+[Unit]
+Description=Gunicorn instance to serve TeleSupport Hub Flask Application
+After=network.target
+
+[Service]
+# Security: Execute Gunicorn under a low-privilege service user (Ubuntu default web user group)
+User=ubuntu
+Group=www-data
+
+# Production Directories
+WorkingDirectory=/home/ubuntu/TeleSupportHub
+
+# Set executable path bindings using Virtualenv
+Environment="PATH=/home/ubuntu/TeleSupportHub/venv/bin"
+EnvironmentFile=/home/ubuntu/TeleSupportHub/.env
+
+# WSGI Startup Command
+ExecStart=/home/ubuntu/TeleSupportHub/venv/bin/gunicorn --config gunicorn_config.py run:app
+
+# Graceful restart and termination reloads
+ExecReload=/bin/kill -s HUP $MAINPID
+KillSignal=SIGQUIT
+TimeoutStopSec=10
+
+# Resiliency: Survive crashes and server reboots
+Restart=always
+RestartSec=5
+
+# Daemon stdout/stderr targets under syslog identifier
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=telesupport
+
+[Install]
+WantedBy=multi-user.target

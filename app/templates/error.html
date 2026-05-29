@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Error {{ status_code }} | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="error-container text-center">
+        <div class="text-danger mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
+                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+            </svg>
+        </div>
+        <h1 class="display-5 fw-bold text-dark">Error {{ status_code }}</h1>
+        <h4 class="text-muted mb-4">
+            {% if status_code == 400 %}
+                Bad Request
+            {% elif status_code == 401 %}
+                Unauthorized Access
+            {% elif status_code == 403 %}
+                Access Forbidden
+            {% elif status_code == 404 %}
+                Resource Not Found
+            {% else %}
+                Internal Server Error
+            {% endif %}
+        </h4>
+        
+        <p class="lead mb-4 text-secondary">
+            {{ message }}
+        </p>
+
+        {% if details %}
+        <div class="text-start mb-4 bg-light p-3 border rounded">
+            <h6 class="fw-bold mb-2">Error Details:</h6>
+            <ul class="mb-0 text-muted">
+                {% for key, val in details.items() %}
+                    <li><strong>{{ key | capitalize }}:</strong> {{ val }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="pt-3 border-top">
+            <a href="{{ url_for('main.index') }}" class="btn btn-telecom px-4 me-2">Go to Homepage</a>
+            {% if session.customer_id %}
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-telecom px-4">Go to Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('main.login') }}" class="btn btn-outline-telecom px-4">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Agent Portal Sign In | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card card-telecom shadow-sm">
+                <div class="card-telecom-header text-center py-3">
+                    <h4 class="mb-0 text-navy">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-shield-lock-fill me-2 align-middle" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99 1.416 1.853 3.41 2.87 4.316 3.198a1.26 1.26 0 0 0 .856 0c.9-.328 2.899-1.345 4.316-3.198 1.677-2.195 3.061-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 52 52 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m0 5a1.5 1.5 0 0 1 .5 2.915l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99A1.5 1.5 0 0 1 8 5"/>
+                        </svg>
+                        Agent & Admin Portal
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-3">
+                        <span class="text-muted small">Academic Cloud Deployment Console</span>
+                    </div>
+
+                    <form id="agentLoginForm" method="POST" action="{{ url_for('main.agent_login') }}" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" id="csrfToken" value="{{ csrf_token }}">
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label font-monospace small text-uppercase fw-bold text-muted">Agent Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="agent@telesupport.com" value="{{ form_data.get('email', '') if form_data else '' }}">
+                            <div class="invalid-feedback">Please enter a valid agent email.</div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label for="password" class="form-label font-monospace small text-uppercase fw-bold text-muted">Portal Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="Enter secure credentials">
+                            <div class="invalid-feedback">Please enter your password.</div>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" id="submitBtn" class="btn btn-telecom w-100 py-2 mt-3 font-monospace text-uppercase fw-bold">
+                            Authenticate Console
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 border-top pt-3">
+                        <a href="{{ url_for('main.index') }}" class="text-muted small text-decoration-none">&larr; Back to Subscriber Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Simple Bootstrap 5 validation helper
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('#agentLoginForm')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

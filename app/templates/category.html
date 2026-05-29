@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Telecom Support Categories Catalog | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-navy">Telecom Support Categories Catalog</h2>
+        <p class="text-muted col-lg-8 mx-auto font-monospace small">Defined Problem Domains | SLA Routing Classifiers</p>
+    </div>
+
+    <!-- Grid of 7 Categories -->
+    <div class="row g-4 justify-content-center">
+        <!-- 1. Network Issues -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">1. Network Issues</h5>
+                    <p class="text-muted small">Covers low signal strength, continuous call drops, intermittent LTE/5G connection timeouts, cellular handoff failures, and regional network tower maintenance outages.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Recharge Problems -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">2. Recharge Problems</h5>
+                    <p class="text-muted small">Applies to prepaid transaction balance delays, incorrect plan activations, missing data allowances, promo code execution failures, and electronic voucher processing errors.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Billing Support -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">3. Billing Support</h5>
+                    <p class="text-muted small">Dedicated to postpaid invoice queries, automatic payment setup blocks, itemized call logs review, corporate roaming charge disputes, and credit adjustments requests.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Technical Support -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">4. Technical Support</h5>
+                    <p class="text-muted small">Processes hardware conflicts, eSIM download bottlenecks, local carrier settings update issues, mobile hotspot sharing limits, and VoLTE configuration bugs.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. SIM Activation -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">5. SIM Activation</h5>
+                    <p class="text-muted small">Manages new physical SIM registrations, mobile number portability (MNP) switchovers, SIM lock/PUC block resolutions, and lost card blocking safety locks.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Broadband Issues -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">6. Broadband Issues</h5>
+                    <p class="text-muted small">Tracks optical fiber physical link cuts, Wi-Fi router DNS configuration flaws, static IP allocation blocks, speed throttling complaints, and FTTH modem power failures.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Service Upgrade -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-telecom h-100 shadow-sm border-top border-primary border-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3 font-monospace">7. Service Upgrade</h5>
+                    <p class="text-muted small">Handles transitions from Standard to Premium/Enterprise tiers, supplemental multi-SIM connections activations, speed level boosts, and roaming coverage upgrades.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="text-center mt-5">
+        {% if session.customer_id %}
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary px-4 font-monospace">&larr; Back to Subscriber Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary px-4 font-monospace">&larr; Back to Homepage</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

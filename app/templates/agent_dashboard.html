@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Agent Administration Console | TeleSupport Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4 px-lg-5">
+    <!-- Header Summary -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold text-navy mb-1">Support Queue Console</h2>
+            <p class="text-muted mb-0 font-monospace small">Authenticated Session: Administrator Agent | AWS RDS MySQL Live Queue</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{{ url_for('main.agent_dashboard') }}" class="btn btn-outline-secondary btn-sm me-2 font-monospace">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-arrow-clockwise me-1" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/>
+                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.288 0 .388L8.41 4.658A.25.25 0 0 1 8 4.466"/>
+                </svg>
+                Sync Queue
+            </a>
+            <a href="{{ url_for('main.logout') }}" class="btn btn-outline-danger btn-sm font-monospace">Sign Out Console</a>
+        </div>
+    </div>
+
+    <!-- Queue Metrics Panel -->
+    <div class="row g-3 mb-4">
+        <!-- Total Tickets -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-primary-subtle text-center py-3 bg-white shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-muted mb-1">Queue Total</h6>
+                <div class="fs-2 fw-bold text-primary">{{ metrics.total }}</div>
+            </div>
+        </div>
+        <!-- Open Tickets -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-info-subtle text-center py-3 bg-white shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-muted mb-1">Open Status</h6>
+                <div class="fs-2 fw-bold text-info">{{ metrics.open }}</div>
+            </div>
+        </div>
+        <!-- In Progress -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-warning-subtle text-center py-3 bg-white shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-muted mb-1">In Progress</h6>
+                <div class="fs-2 fw-bold text-warning">{{ metrics.in_progress }}</div>
+            </div>
+        </div>
+        <!-- Resolved -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-success-subtle text-center py-3 bg-white shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-muted mb-1">Resolved</h6>
+                <div class="fs-2 fw-bold text-success">{{ metrics.resolved }}</div>
+            </div>
+        </div>
+        <!-- Closed -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-dark-subtle text-center py-3 bg-white shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-muted mb-1">Closed Status</h6>
+                <div class="fs-2 fw-bold text-dark">{{ metrics.closed }}</div>
+            </div>
+        </div>
+        <!-- Critical priority -->
+        <div class="col-6 col-lg-2">
+            <div class="card border border-danger-subtle text-center py-3 bg-danger-subtle text-danger shadow-sm h-100">
+                <h6 class="font-monospace text-uppercase small text-danger-emphasis mb-1">Critical Priority</h6>
+                <div class="fs-2 fw-bold">{{ metrics.critical }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Filters Form -->
+    <div class="card card-telecom mb-4 shadow-sm">
+        <div class="card-body p-3 bg-light">
+            <form method="GET" action="{{ url_for('main.agent_dashboard') }}" class="row g-3 align-items-center">
+                <!-- Search Input -->
+                <div class="col-md-3">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text font-monospace small" id="qLabel">Keyword</span>
+                        <input type="text" class="form-control" name="q" placeholder="Search desc, name..." aria-label="Search" aria-describedby="qLabel" value="{{ search_query or '' }}">
+                    </div>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="col-md-2">
+                    <div class="input-group input-group-sm">
+                        <label class="input-group-text font-monospace small" for="statusFilter">Status</label>
+                        <select class="form-select" id="statusFilter" name="status">
+                            <option value="">-- All --</option>
+                            <option value="Open" {% if status_filter == 'Open' %}selected{% endif %}>Open</option>
+                            <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            <option value="Closed" {% if status_filter == 'Closed' %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Priority Filter -->
+                <div class="col-md-2">
+                    <div class="input-group input-group-sm">
+                        <label class="input-group-text font-monospace small" for="priorityFilter">Priority</label>
+                        <select class="form-select" id="priorityFilter" name="priority">
+                            <option value="">-- All --</option>
+                            <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+                            <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                            <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+                            <option value="Critical" {% if priority_filter == 'Critical' %}selected{% endif %}>Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-md-3">
+                    <div class="input-group input-group-sm">
+                        <label class="input-group-text font-monospace small" for="categoryFilter">Category</label>
+                        <select class="form-select" id="categoryFilter" name="category">
+                            <option value="">-- All Categories --</option>
+                            <option value="Network Issues" {% if category_filter == 'Network Issues' %}selected{% endif %}>Network Issues</option>
+                            <option value="Recharge Problems" {% if category_filter == 'Recharge Problems' %}selected{% endif %}>Recharge Problems</option>
+                            <option value="Billing Support" {% if category_filter == 'Billing Support' %}selected{% endif %}>Billing Support</option>
+                            <option value="Technical Support" {% if category_filter == 'Technical Support' %}selected{% endif %}>Technical Support</option>
+                            <option value="SIM Activation" {% if category_filter == 'SIM Activation' %}selected{% endif %}>SIM Activation</option>
+                            <option value="Broadband Issues" {% if category_filter == 'Broadband Issues' %}selected{% endif %}>Broadband Issues</option>
+                            <option value="Service Upgrade" {% if category_filter == 'Service Upgrade' %}selected{% endif %}>Service Upgrade</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-telecom btn-sm px-3 font-monospace text-uppercase fw-bold w-100">Search</button>
+                    {% if status_filter or priority_filter or category_filter or search_query %}
+                        <a href="{{ url_for('main.agent_dashboard') }}" class="btn btn-outline-secondary btn-sm font-monospace text-uppercase">Reset</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live Queue Tickets Table -->
+    <div class="card card-telecom shadow-sm">
+        <div class="card-telecom-header d-flex justify-content-between align-items-center py-3 px-4">
+            <span class="fs-5 mb-0 fw-semibold text-navy">Live Subscriber Tickets ({{ total_count }} visible)</span>
+            <span class="badge bg-secondary font-monospace">ACID Compliant DB Query</span>
+        </div>
+        <div class="card-body p-0">
+            {% if tickets %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light text-uppercase font-monospace text-secondary small">
+                        <tr>
+                            <th class="ps-4 py-3" style="width: 80px;">ID</th>
+                            <th style="width: 170px;">Subscriber</th>
+                            <th style="width: 100px;">Tier</th>
+                            <th style="width: 140px;">Category</th>
+                            <th style="width: 120px;">SLA Severity</th>
+                            <th style="width: 120px;">Progress State</th>
+                            <th>Issue Description</th>
+                            <th style="width: 140px;">Raised Time</th>
+                            <th class="pe-4 text-end" style="width: 280px;">Console State Adjustments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-secondary">#{{ ticket.id }}</td>
+                            <td>
+                                <div class="fw-semibold text-navy">{{ ticket.customer_name }}</div>
+                                <div class="text-muted small">CustID #{{ ticket.customer_id }}</div>
+                            </td>
+                            <td>
+                                <span class="badge {% if ticket.plan_type == 'Enterprise' %}bg-dark{% elif ticket.plan_type == 'Premium' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                    {{ ticket.plan_type }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border font-monospace small">{{ ticket.category }}</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-priority-{{ ticket.priority|lower }} py-1 px-2 font-monospace text-uppercase text-white">
+                                    {{ ticket.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if ticket.status == 'Open' %}bg-info text-dark{% elif ticket.status == 'In Progress' %}bg-warning text-dark{% elif ticket.status == 'Resolved' %}bg-success text-white{% else %}bg-dark text-white{% endif %} py-1 px-2">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+                            <td class="text-wrap text-break" style="max-width: 250px;">
+                                {{ ticket.description }}
+                            </td>
+                            <td class="text-muted small font-monospace">
+                                {{ ticket.date_raised.strftime('%Y-%m-%d %H:%M') if ticket.date_raised else 'N/A' }}
+                            </td>
+                            <td class="pe-4 text-end">
+                                <!-- Secure status change action -->
+                                <form action="{{ url_for('main.update_ticket', ticket_id=ticket.id) }}" method="POST" class="d-inline-block me-1">
+                                    <!-- CSRF Protection -->
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <!-- Preserve state constraints in redirect -->
+                                    <input type="hidden" name="active_status" value="{{ status_filter or '' }}">
+                                    <input type="hidden" name="active_priority" value="{{ priority_filter or '' }}">
+                                    <input type="hidden" name="active_category" value="{{ category_filter or '' }}">
+                                    <input type="hidden" name="active_query" value="{{ search_query or '' }}">
+                                    <input type="hidden" name="active_page" value="{{ page }}">
+
+                                    <select name="status" class="form-select form-select-sm d-inline-block w-auto py-1" onchange="this.form.submit()" style="font-size: 0.75rem;">
+                                        <option value="" disabled>-- State --</option>
+                                        <option value="Open" {% if ticket.status == 'Open' %}selected{% endif %}>Open</option>
+                                        <option value="In Progress" {% if ticket.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Resolved" {% if ticket.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                        <option value="Closed" {% if ticket.status == 'Closed' %}selected{% endif %}>Closed</option>
+                                    </select>
+                                </form>
+
+                                <!-- Secure priority change action -->
+                                <form action="{{ url_for('main.update_ticket', ticket_id=ticket.id) }}" method="POST" class="d-inline-block">
+                                    <!-- CSRF Protection -->
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <!-- Preserve state constraints in redirect -->
+                                    <input type="hidden" name="active_status" value="{{ status_filter or '' }}">
+                                    <input type="hidden" name="active_priority" value="{{ priority_filter or '' }}">
+                                    <input type="hidden" name="active_category" value="{{ category_filter or '' }}">
+                                    <input type="hidden" name="active_query" value="{{ search_query or '' }}">
+                                    <input type="hidden" name="active_page" value="{{ page }}">
+
+                                    <select name="priority" class="form-select form-select-sm d-inline-block w-auto py-1" onchange="this.form.submit()" style="font-size: 0.75rem;">
+                                        <option value="" disabled>-- SLA --</option>
+                                        <option value="Low" {% if ticket.priority == 'Low' %}selected{% endif %}>Low</option>
+                                        <option value="Medium" {% if ticket.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                                        <option value="High" {% if ticket.priority == 'High' %}selected{% endif %}>High</option>
+                                        <option value="Critical" {% if ticket.priority == 'Critical' %}selected{% endif %}>Critical</option>
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination block -->
+            {% if total_pages > 1 %}
+            <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                <div class="text-muted font-monospace small">
+                    Showing entries {{ (page - 1) * 8 + 1 }} to {{ [page * 8, total_count]|min }} of {{ total_count }} rows
+                </div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.agent_dashboard', page=page-1, status=status_filter or '', priority=priority_filter or '', category=category_filter or '', q=search_query or '') }}" tabindex="-1">Previous</a>
+                        </li>
+                        {% for p in range(1, total_pages + 1) %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.agent_dashboard', page=p, status=status_filter or '', priority=priority_filter or '', category=category_filter or '', q=search_query or '') }}">{{ p }}</a>
+                        </li>
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.agent_dashboard', page=page+1, status=status_filter or '', priority=priority_filter or '', category=category_filter or '', q=search_query or '') }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Empty-state messaging -->
+            <div class="text-center py-5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-ticket-perforated text-muted mb-3" viewBox="0 0 16 16">
+                    <path d="M4 4.85v.9h1v-.9zm7 0v.9h1v-.9zm-7 1.8v.9h1v-.9zm7 0v.9h1v-.9zm-7 1.8v.9h1v-.9zm7 0v.9h1v-.9zm-7 1.8v.9h1v-.9zm7 0v.9h1v-.9z"/>
+                    <path d="M1.5 3a.5.5 0 0 0-.5.5v1.05a1.5 1.5 0 0 1 0 2.9v1.05a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-1.05a1.5 1.5 0 0 1 0-2.9V3.5a.5.5 0 0 0-.5-.5zm12.5 1v1.05a2.5 2.5 0 0 0 0 4.9v1.05H2V9.05a2.5 2.5 0 0 0 0-4.9V4z"/>
+                </svg>
+                <h5 class="text-muted">No Subscriber Support Tickets Found</h5>
+                <p class="text-muted-50 small mb-0">No active queue rows match the currently configured filter bounds.</p>
+                {% if status_filter or priority_filter or category_filter or search_query %}
+                    <a href="{{ url_for('main.agent_dashboard') }}" class="btn btn-outline-secondary btn-sm font-monospace text-uppercase mt-3">Clear Filters</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,10 +1,12 @@
-# TeleSupport Hub
+# <center>TeleAssist</center>
+
+**<center>Telecom Customer Support Platform</center>**
 
 A production-grade telecom customer support platform built with Python, Flask, and MySQL. It provides secure dual-role web portals (Customer and Support Agent) backed by connection pooling, custom database transaction management, and a robust security middleware layer.
 
 ## Overview
 
-TeleSupport Hub streamlines telecom customer support operations by separating public-facing and administrative concerns. It features a self-service customer portal where users can register, purchase telecom service plans, and raise/track support tickets. Simultaneously, it provides an isolated, secure administrative agent console to track, filter, and resolve those tickets globally. 
+TeleAssist streamlines telecom customer support operations by separating public-facing and administrative concerns. It features a self-service customer portal where users can register, purchase telecom service plans, and raise/track support tickets. Simultaneously, it provides an isolated, secure administrative agent console to track, filter, and resolve those tickets globally. 
 
 Built specifically to emulate a production environment, the project intentionally avoids heavy ORMs (like SQLAlchemy). Instead, it emphasizes explicit database control, fail-hard startup configurations, continuous query profiling, and rigorous request-level security, making it highly suitable for scalable, real-world deployment.
 
@@ -17,7 +19,7 @@ Built specifically to emulate a production environment, the project intentionall
 * **Security Middleware:** Native CSRF token generation/validation, strict 15-minute server-side session timeouts, and role-based access control.
 * **Fail-Hard Boot Sequence:** Application initialization explicitly halts if critical environment variables are missing, secret keys are insecure, or the database pool fails to connect.
 
-## Architecture / System Design
+## Architecture 
 
 The application follows a monolithic, service-oriented architecture designed for maintainability and clear separation of concerns:
 
@@ -52,17 +54,92 @@ The application follows a monolithic, service-oriented architecture designed for
 
 ```text
 TeleSupportHub/
+├── .env
+├── .env.example
+├── .git/
+├── .gitignore
+├── README.md
 ├── app/
-│   ├── database/       # DB pool logic, TransactionContext, migrations, schema.sql
-│   ├── routes/         # Flask blueprints (main.py, api.py)
-│   ├── services/       # Core business logic isolating DB operations
-│   ├── utils/          # Centralized logging, custom errors, CSRF, input validators
-│   └── templates/      # Jinja2 views (Customer dashboard, Agent console)
-├── run.py              # Application entry point invoking the factory pattern
-├── gunicorn_config.py  # WSGI worker, binding, and timeout configurations
-├── nginx.conf          # Reverse proxy and static file serving configurations
-└── telesupport.service # Systemd daemon configuration for continuous operation
+│   ├── __init__.py
+│   ├── config.py
+│   ├── database/
+│   │   ├── __init__.py
+│   │   ├── db.py
+│   │   └── schema.sql
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── api.py
+│   │   └── main.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── customer_service.py
+│   │   └── ticket_service.py
+│   ├── static/
+│   │   └── css/
+│   │       └── style.css
+│   ├── templates/
+│   │   ├── agent_dashboard.html
+│   │   ├── agent_login.html
+│   │   ├── base.html
+│   │   ├── buy_service.html
+│   │   ├── category.html
+│   │   ├── dashboard.html
+│   │   ├── error.html
+│   │   ├── index.html
+│   │   ├── login.html
+│   │   ├── raise_ticket.html
+│   │   ├── register.html
+│   │   └── ticket_history.html
+│   └── utils/
+│       ├── __init__.py
+│       ├── auth.py
+│       ├── errors.py
+│       ├── logger.py
+│       ├── security.py
+│       └── validators.py
+├── deployment.md
+├── gunicorn_config.py
+├── logs/
+│   ├── app.log
+│   ├── error.log
+│   └── security.log
+├── nginx.conf
+├── requirements.txt
+├── run.py
+├── screenshots/
+│   ├── Admin-dashboard.png
+│   ├── Home-page-1.png
+│   ├── Home-page-2.png
+│   ├── Home-page-3.png
+│   ├── User-dashboard-1.png
+│   └── User-dashboard-2.png
+├── telesupport.service
+├── testing.md
+├── troubleshooting.md
+└── venv/
 ```
+
+- `.env` — Environment variables configuration.
+- `.env.example` — Template for environment variables.
+- `.gitignore` — Files and directories to ignore in Git.
+- `app/` — Main application package containing routing, business logic, templates, and utilities.
+- `app/config.py` — Application configuration settings.
+- `app/database/` — Database interaction logic, custom `TransactionContext` manager, and `schema.sql`.
+- `app/routes/` — Flask blueprints to manage backend API endpoints and frontend routes.
+- `app/services/` — Core business rules completely decoupled from HTTP views and directly managing transactions.
+- `app/static/` — Static frontend assets (e.g., CSS styles).
+- `app/templates/` — Jinja2 HTML templates for the UI dashboards.
+- `app/utils/` — Helper scripts containing authentication decorators, centralized logging, CSRF generation, and validators.
+- `deployment.md` — Deployment guides and information.
+- `gunicorn_config.py` — WSGI web server configurations for Gunicorn.
+- `logs/` — Directory tracking runtime application, security, and error logs.
+- `nginx.conf` — Reverse proxy and web server configuration.
+- `requirements.txt` — Python dependencies list.
+- `run.py` — The core application entry point which creates and binds the Flask app instances.
+- `screenshots/` — Storage for UI previews and documentation images.
+- `telesupport.service` — Systemd service definition for deploying the application daemon.
+- `testing.md` — Guide documenting testing approaches and manual test validation.
+- `troubleshooting.md` — Assistance file mapping common errors with their fixes.
 
 ## Core Workflow
 
@@ -87,20 +164,6 @@ The system relies on a strictly typed InnoDB relational schema for ACID complian
 * **`tickets`:** Tracks support requests with multiple `CHECK` constraints (`chk_ticket_plan_type`, `chk_ticket_priority`, `chk_ticket_status`) ensuring invalid data states cannot be persisted at the database level.
 * **Indexes:** 7 dedicated B-Tree indexes (e.g., `idx_tickets_status`, `idx_purchases_service`, `idx_tickets_category`) are defined to specifically optimize the agent dashboard's multi-filter aggregations.
 
-## API Endpoints
-
-The API Blueprint (`/api`) decouples the backend, exposing the following core REST endpoints:
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/db-ping` | Health-check endpoint verifying live database pool connectivity. |
-| `POST` | `/api/register` | Customer account creation, validation, and session initialization. |
-| `POST` | `/api/login` | Authenticates customer credentials against stored Werkzeug hashes. |
-| `POST` | `/api/purchase` | Executes a transactional service purchase with duplicate-protection. |
-| `POST` | `/api/tickets` | Creates a customer support ticket linked to the authenticated session. |
-| `GET` | `/api/metrics` | Retrieves aggregated ticket status metrics (isolated per active role). |
-| `GET` | `/api/tickets/filter` | Returns dynamically filtered and searched tickets via query parameters. |
-
 ## Security
 
 * **Cross-Site Request Forgery (CSRF):** Cryptographically secure tokens are generated using Python's `secrets` module, enforced globally on all state-mutating requests (`POST`) via `validate_csrf` middleware hook.
@@ -119,7 +182,7 @@ The API Blueprint (`/api`) decouples the backend, exposing the following core RE
 * **Manual Validation:** Comprehensive manual testing protocols are documented in `testing.md`, defining test scenarios for account isolation, CSRF rejection, session expiry, and invalid state transitions.
 * **Automated Setup:** While automated `pytest` suites are slated for future iterations, the application is strictly architected using the Factory Pattern to easily accommodate mock database fixtures.
 
-## Deployment / Execution
+## Deployment 
 
 The repository provides full production artifacts targeting Linux (Ubuntu) environments:
 
@@ -132,11 +195,6 @@ The repository provides full production artifacts targeting Linux (Ubuntu) envir
 * **Decision (Raw SQL over ORM):** Chose the native `mysql-connector-python` instead of an ORM like SQLAlchemy to avoid abstraction overhead and maintain absolute, explicit control over transaction boundaries, locking, and complex database aggregations.
 * **Challenge:** Preventing unreleased database connections and memory leaks under heavy concurrent load or application exceptions.
 * **Solution:** Designed the custom `TransactionContext` manager (`db.py`). By leveraging Python's `__enter__` and `__exit__` dunder methods, it ensures every database operation inherently receives a healthy connection, commits on success, rolls back on exceptions, and safely recycles the connection back to the pool regardless of application crashes.
-
-## Limitations
-
-* **Pagination:** Ticket filtering and pagination logic are currently performed in-memory at the route level. While highly functional for moderate datasets, it will face memory limits at massive enterprise scale compared to native SQL `LIMIT/OFFSET`.
-* **Agent Concurrency:** The platform currently supports a single, globally configured admin credential block rather than an independent, dynamic `agents` database table.
 
 ## Future Improvements
 
